@@ -99,26 +99,26 @@ export const DeviceCatalogModal: React.FC<DeviceCatalogModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl bg-white/95 backdrop-blur-2xl border border-black/10 rounded-3xl shadow-2xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-2xl bg-white/95 backdrop-blur-2xl border border-black/10 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-black/5">
+        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-black/5">
           <div>
-            <h2 className="text-xl font-bold text-zinc-900">Каталог пристроїв Apple Home</h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <h2 className="text-lg sm:text-xl font-bold text-zinc-900">Каталог пристроїв Apple Home</h2>
+            <p className="text-[11px] sm:text-xs text-zinc-500 mt-0.5">
               Виберіть пристрій для розміщення на 2D плані розумного будинку
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
+            className="p-1.5 sm:p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Catalog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto py-4 pr-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 max-h-[75vh] overflow-y-auto py-3 sm:py-4 pr-1">
           {catalog.map((item) => (
             <div
               key={item.type}

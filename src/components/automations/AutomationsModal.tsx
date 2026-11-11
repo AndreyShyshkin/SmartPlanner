@@ -192,31 +192,31 @@ export const AutomationsModal: React.FC<AutomationsModalProps> = ({ isOpen, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl bg-white/95 backdrop-blur-2xl border border-black/10 rounded-3xl shadow-2xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-2xl bg-white/95 backdrop-blur-2xl border border-black/10 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-black/5">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-black/5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <div className="p-2 bg-blue-50 rounded-xl">
-              <Cpu className="w-5 h-5 text-[#0071E3]" />
+              <Cpu className="w-4 h-4 sm:w-5 sm:h-5 text-[#0071E3]" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-zinc-900">Автоматизації розумного будинку</h2>
-              <p className="text-xs text-zinc-400">
+              <h2 className="text-base sm:text-lg font-bold text-zinc-900">Автоматизації розумного будинку</h2>
+              <p className="text-[11px] sm:text-xs text-zinc-400">
                 Створення гнучких правил ЯКЩО (Пристрій, Час, Людина) → ТО (Дія)
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
+            className="p-1.5 sm:p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {!isCreating ? (
-          <div className="py-4 space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+          <div className="py-3 sm:py-4 space-y-2.5 sm:space-y-3 max-h-[72vh] overflow-y-auto pr-1">
             {automations.length === 0 ? (
               <div className="text-center py-10 bg-zinc-50 rounded-2xl border border-dashed border-black/10">
                 <Cpu className="w-8 h-8 text-zinc-300 mx-auto mb-2" />
@@ -333,7 +333,7 @@ export const AutomationsModal: React.FC<AutomationsModalProps> = ({ isOpen, onCl
                     key={item.id}
                     type="button"
                     onClick={() => setTriggerCategory(item.id as TriggerCategory)}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                    className={`py-2 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
                       triggerCategory === item.id
                         ? 'bg-[#0071E3] text-white shadow-xs'
                         : 'bg-white border border-black/10 text-zinc-600 hover:bg-zinc-100'
@@ -617,17 +617,17 @@ export const AutomationsModal: React.FC<AutomationsModalProps> = ({ isOpen, onCl
                 2. ТО (Виконати дію)
               </span>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 {[
                   { id: 'device', label: 'Пристрій' },
-                  { id: 'group', label: 'Група пристроїв' },
-                  { id: 'scene', label: 'Запустити сценарій' },
+                  { id: 'group', label: 'Група' },
+                  { id: 'scene', label: 'Сценарій' },
                 ].map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setActionKind(item.id as any)}
-                    className={`py-2 px-2 rounded-xl text-xs font-semibold transition-all ${
+                    className={`py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all ${
                       actionKind === item.id
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : 'bg-white border border-black/10 text-zinc-600 hover:bg-zinc-100'
@@ -640,7 +640,7 @@ export const AutomationsModal: React.FC<AutomationsModalProps> = ({ isOpen, onCl
 
               {/* Target Device */}
               {actionKind === 'device' && (
-                <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 pt-2">
                   <div>
                     <label className="text-[11px] font-semibold text-zinc-500 mb-1 block">
                       Оберіть пристрій
@@ -675,7 +675,7 @@ export const AutomationsModal: React.FC<AutomationsModalProps> = ({ isOpen, onCl
 
               {/* Target Group */}
               {actionKind === 'group' && (
-                <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 pt-2">
                   <div>
                     <label className="text-[11px] font-semibold text-zinc-500 mb-1 block">
                       Група пристроїв

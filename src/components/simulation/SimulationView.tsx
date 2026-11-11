@@ -57,27 +57,27 @@ export const SimulationView: React.FC = () => {
         <SimulationCanvas />
 
         {/* Floating Top Hint Overlay */}
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 bg-white/90 backdrop-blur-xl border border-black/10 px-4 py-2 rounded-2xl shadow-apple flex items-center gap-4 text-xs">
+        <div className="absolute top-2.5 sm:top-4 left-1/2 -translate-x-1/2 z-20 bg-white/90 backdrop-blur-xl border border-black/10 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-apple flex items-center gap-2 sm:gap-4 text-[11px] sm:text-xs max-w-[calc(100vw-24px)] text-center justify-center">
           <div className="flex items-center gap-1.5 text-zinc-700 font-medium">
-            <span className="p-1 bg-blue-50 text-blue-600 rounded-md font-bold">WASD</span>
-            або перетягуйте чоловічка мишкою
+            <span className="hidden sm:inline-block p-1 bg-blue-50 text-blue-600 rounded-md font-bold">WASD</span>
+            <span>Перетягуйте чоловічка по кімнатах</span>
           </div>
-          <span className="text-zinc-300">|</span>
-          <div className="flex items-center gap-1.5 text-zinc-500">
-            Клік по пристрою або дверях на плані перемикає їх
+          <span className="hidden md:inline text-zinc-300">|</span>
+          <div className="hidden md:flex items-center gap-1.5 text-zinc-500">
+            Клік по пристрою або дверях перемикає їх
           </div>
         </div>
 
         {/* Live Active Sensors Banner */}
         {activeSensors.length > 0 && (
-          <div className="absolute top-4 left-6 z-20 flex flex-col gap-1.5 animate-fadeIn">
+          <div className="absolute top-12 sm:top-4 left-3 sm:left-6 z-20 flex flex-col gap-1.5 animate-fadeIn max-w-[220px] sm:max-w-none">
             {activeSensors.map((s) => (
               <div
                 key={s.id}
-                className="px-3 py-1.5 bg-blue-600/90 text-white rounded-xl text-xs font-semibold backdrop-blur-md shadow-apple flex items-center gap-2"
+                className="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-blue-600/90 text-white rounded-xl text-[11px] sm:text-xs font-semibold backdrop-blur-md shadow-apple flex items-center gap-1.5 sm:gap-2"
               >
-                <Activity className="w-3.5 h-3.5 animate-pulse" />
-                <span>{s.name}: {s.getStatusSummary()}</span>
+                <Activity className="w-3.5 h-3.5 animate-pulse flex-shrink-0" />
+                <span className="truncate">{s.name}: {s.getStatusSummary()}</span>
               </div>
             ))}
           </div>
@@ -85,11 +85,11 @@ export const SimulationView: React.FC = () => {
       </div>
 
       {/* Bottom HUD: Time, Temperature, Presence & Event Log */}
-      <div className="h-44 bg-white/95 backdrop-blur-2xl border-t border-black/10 px-6 py-3 flex flex-col md:flex-row items-stretch gap-6 select-none shadow-2xl z-20">
+      <div className="h-56 sm:h-52 md:h-44 bg-white/95 backdrop-blur-2xl border-t border-black/10 px-3 py-2 sm:px-6 sm:py-3 flex flex-col md:flex-row items-stretch gap-3 md:gap-6 select-none shadow-2xl z-20 overflow-y-auto">
         {/* Column 1: Presence & Environment Controls */}
-        <div className="w-full md:w-80 flex flex-col justify-between border-r border-black/5 pr-4">
+        <div className="w-full md:w-80 flex flex-col justify-between border-b md:border-b-0 md:border-r border-black/5 pb-2.5 md:pb-0 md:pr-4 flex-shrink-0">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+            <span className="text-[10px] sm:text-xs font-bold text-zinc-400 uppercase tracking-wider">
               Параметри симуляції
             </span>
             {/* Person Presence Toggle */}
@@ -98,7 +98,7 @@ export const SimulationView: React.FC = () => {
                 setIsPersonHome(!isPersonHome);
                 stepSimulation();
               }}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                 isPersonHome
                   ? 'bg-emerald-500 text-white shadow-xs'
                   : 'bg-zinc-200 text-zinc-600'

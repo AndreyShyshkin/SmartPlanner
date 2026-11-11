@@ -57,12 +57,12 @@ export const AppleHomeView: React.FC<AppleHomeViewProps> = ({
   };
 
   return (
-    <div className="w-full h-full bg-[#F5F5F7] overflow-y-auto px-6 py-8 select-none">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="w-full h-full bg-[#F5F5F7] overflow-y-auto px-3 py-4 sm:px-6 sm:py-8 select-none">
+      <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
         {/* Top Header / Actions Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
               Розумний будинок Apple Home
             </h1>
             <p className="text-xs text-zinc-500 mt-1 flex items-center gap-3">
@@ -75,11 +75,11 @@ export const AppleHomeView: React.FC<AppleHomeViewProps> = ({
           </div>
 
           {/* Quick Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
             {/* Scenes Button */}
             <button
               onClick={onOpenScenesModal}
-              className="px-4 py-2.5 bg-white/80 hover:bg-white text-zinc-800 border border-black/10 rounded-2xl shadow-xs hover:shadow-apple font-semibold text-xs flex items-center gap-2 transition-all active:scale-95"
+              className="px-3 py-2 sm:px-4 sm:py-2.5 bg-white/80 hover:bg-white text-zinc-800 border border-black/10 rounded-2xl shadow-xs hover:shadow-apple font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <Sparkles className="w-4 h-4 text-purple-500" /> Сценарії
             </button>
@@ -87,7 +87,7 @@ export const AppleHomeView: React.FC<AppleHomeViewProps> = ({
             {/* Automations Button */}
             <button
               onClick={onOpenAutomationsModal}
-              className="px-4 py-2.5 bg-white/80 hover:bg-white text-zinc-800 border border-black/10 rounded-2xl shadow-xs hover:shadow-apple font-semibold text-xs flex items-center gap-2 transition-all active:scale-95"
+              className="px-3 py-2 sm:px-4 sm:py-2.5 bg-white/80 hover:bg-white text-zinc-800 border border-black/10 rounded-2xl shadow-xs hover:shadow-apple font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <Cpu className="w-4 h-4 text-blue-500" /> Автоматизації
             </button>
@@ -95,7 +95,7 @@ export const AppleHomeView: React.FC<AppleHomeViewProps> = ({
             {/* Device Groups */}
             <button
               onClick={() => setIsGroupsOpen(true)}
-              className="px-4 py-2.5 bg-white/80 hover:bg-white text-zinc-800 border border-black/10 rounded-2xl shadow-xs hover:shadow-apple font-semibold text-xs flex items-center gap-2 transition-all active:scale-95"
+              className="px-3 py-2 sm:px-4 sm:py-2.5 bg-white/80 hover:bg-white text-zinc-800 border border-black/10 rounded-2xl shadow-xs hover:shadow-apple font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <Layers className="w-4 h-4 text-amber-500" /> Групи
             </button>
@@ -103,7 +103,7 @@ export const AppleHomeView: React.FC<AppleHomeViewProps> = ({
             {/* Plus Button (Add Device) */}
             <button
               onClick={() => setIsCatalogOpen(true)}
-              className="px-5 py-2.5 bg-[#0071E3] hover:bg-blue-600 text-white rounded-2xl shadow-apple font-semibold text-xs flex items-center gap-2 transition-all active:scale-95"
+              className="px-3 py-2 sm:px-5 sm:py-2.5 bg-[#0071E3] hover:bg-blue-600 text-white rounded-2xl shadow-apple font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" /> Додати пристрій
             </button>
@@ -163,7 +163,7 @@ export const AppleHomeView: React.FC<AppleHomeViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {filteredDevices.map((dev) => (
               <DeviceCard
                 key={dev.id}

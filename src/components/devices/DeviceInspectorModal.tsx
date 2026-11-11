@@ -60,31 +60,31 @@ export const DeviceInspectorModal: React.FC<DeviceInspectorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white/95 backdrop-blur-2xl border border-black/10 rounded-3xl shadow-2xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg bg-white/95 backdrop-blur-2xl border border-black/10 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-black/5">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-zinc-100 rounded-2xl shadow-xs">
-              <Sliders className="w-5 h-5 text-[#0071E3]" />
+        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-black/5">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="p-2 sm:p-2.5 bg-zinc-100 rounded-2xl shadow-xs">
+              <Sliders className="w-4 h-4 sm:w-5 sm:h-5 text-[#0071E3]" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-zinc-900">{device.name}</h2>
-              <span className="text-xs text-zinc-500 capitalize">
+              <h2 className="text-base sm:text-lg font-bold text-zinc-900">{device.name}</h2>
+              <span className="text-[11px] sm:text-xs text-zinc-500 capitalize">
                 Тип: {device.type.replace('_', ' ')}
               </span>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
+            className="p-1.5 sm:p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <div className="space-y-4 max-h-[65vh] overflow-y-auto py-4 pr-1">
+        <div className="space-y-4 max-h-[72vh] overflow-y-auto py-3 sm:py-4 pr-1">
           {/* Rename */}
           <div>
             <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">

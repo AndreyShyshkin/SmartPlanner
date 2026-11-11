@@ -28,7 +28,7 @@ export const RoomInspector: React.FC = () => {
   const areaSqMeters = (room.getArea() * 0.25).toFixed(1);
 
   return (
-    <div className="absolute top-20 right-6 z-30 w-80 bg-white/95 backdrop-blur-xl border border-black/10 rounded-2xl shadow-apple-hover p-5 animate-in fade-in slide-in-from-right-4 duration-200">
+    <div className="absolute top-16 sm:top-20 right-3 sm:right-6 z-30 w-[calc(100vw-24px)] sm:w-80 max-w-sm bg-white/95 backdrop-blur-xl border border-black/10 rounded-2xl shadow-apple-hover p-4 sm:p-5 animate-in fade-in slide-in-from-right-4 duration-200">
       <div className="flex items-center justify-between pb-3 border-b border-black/5">
         <div className="flex items-center gap-2">
           <div

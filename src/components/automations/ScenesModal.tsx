@@ -76,24 +76,24 @@ export const ScenesModal: React.FC<ScenesModalProps> = ({ isOpen, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white/95 backdrop-blur-2xl border border-black/10 rounded-3xl shadow-2xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl bg-white/95 backdrop-blur-2xl border border-black/10 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-black/5">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-black/5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <div className="p-2 bg-purple-50 rounded-xl">
-              <Sparkles className="w-5 h-5 text-purple-600" />
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-zinc-900">Сценарії розумного будинку</h2>
-              <p className="text-xs text-zinc-400">
+              <h2 className="text-base sm:text-lg font-bold text-zinc-900">Сценарії розумного будинку</h2>
+              <p className="text-[11px] sm:text-xs text-zinc-400">
                 Запуск набору дій на кількох пристроях в один клік
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
+            className="p-1.5 sm:p-2 rounded-full hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -101,7 +101,7 @@ export const ScenesModal: React.FC<ScenesModalProps> = ({ isOpen, onClose }) => 
 
         {/* Content */}
         {!isCreating ? (
-          <div className="py-4 space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+          <div className="py-3 sm:py-4 space-y-2.5 sm:space-y-3 max-h-[72vh] overflow-y-auto pr-1">
             {scenes.length === 0 ? (
               <div className="text-center py-10 bg-zinc-50 rounded-2xl border border-dashed border-black/10">
                 <Sparkles className="w-8 h-8 text-zinc-300 mx-auto mb-2" />

@@ -847,25 +847,25 @@ export const PlannerCanvas: React.FC = () => {
     <div className="relative w-full h-full overflow-hidden select-none bg-[#F5F5F7]">
       {/* Floating Placement Banner when placing a device */}
       {placingDeviceType && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-xl border border-blue-200 px-5 py-3 rounded-2xl shadow-apple-hover flex items-center gap-4 animate-in fade-in slide-in-from-top-4 duration-200">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
-            <div>
-              <h4 className="text-xs font-bold text-zinc-900">
+        <div className="absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-xl border border-blue-200 px-3.5 py-2 sm:px-5 sm:py-3 rounded-2xl shadow-apple-hover flex items-center gap-2.5 sm:gap-4 animate-in fade-in slide-in-from-top-4 duration-200 max-w-[calc(100vw-24px)] justify-between">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping flex-shrink-0" />
+            <div className="min-w-0">
+              <h4 className="text-xs font-bold text-zinc-900 truncate">
                 Розміщення: {DeviceFactory.getDefaultName(placingDeviceType)}
               </h4>
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-[10px] sm:text-[11px] text-zinc-500 truncate">
                 {placingDeviceType === 'door_sensor'
-                  ? '🚪 Натисніть на дверний отвір на плані (підсвічено зеленим)'
-                  : '📍 Натисніть на плані у місці, де хочете встановити пристрій'}
+                  ? '🚪 Натисніть на дверний отвір на плані'
+                  : '📍 Натисніть на плані для встановлення'}
               </p>
             </div>
           </div>
           <button
             onClick={() => setPlacingDeviceType(null)}
-            className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors"
+            className="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors flex-shrink-0"
           >
-            <X className="w-3.5 h-3.5" /> Скасувати (Esc)
+            <X className="w-3.5 h-3.5" /> <span>Скасувати</span>
           </button>
         </div>
       )}
