@@ -5,6 +5,7 @@ import { usePlannerStore } from '@/store/usePlannerStore';
 import { Point2D, CELL_SIZE } from '@/domain/types';
 import { WallDetector } from '@/domain/layout/WallDetector';
 import { DeviceFactory } from '@/domain/devices/DeviceFactory';
+import { Raycaster } from '@/domain/physics/Raycaster';
 import { X, Check, AlertCircle } from 'lucide-react';
 
 export const PlannerCanvas: React.FC = () => {
@@ -245,8 +246,63 @@ export const PlannerCanvas: React.FC = () => {
       }
     }
 
-    // 3. Draw Room Walls
+    // 3. Extract Walls & Draw Motion Sensor Vision Cones
     const wallSegments = WallDetector.extractWalls(rooms, doors);
+
+    // 2.5 Draw Motion Sensors FOV Vision Cones on Plan (Occluded by walls!)
+    for (const dev of Array.from(devices.values())) {
+      if (dev.type === 'motion') {
+        const isSelected = selectedEntity.type === 'device' && selectedEntity.id === dev.id;
+        const isDragging = dragDeviceId === dev.id && hasMovedSignificantly;
+        const state = dev.getState() as any;
+        const radius = (state.detectionRadius || 3.5) * CELL_SIZE;
+        const fov = state.fovAngle || 360;
+        const rotation = state.rotationAngle || 0;
+
+        const poly = Raycaster.computeVisiblePolygon(
+          { x: dev.x * CELL_SIZE, y: dev.y * CELL_SIZE },
+          radius,
+          wallSegments.map((w) => ({
+            startX: w.startX * CELL_SIZE,
+            startY: w.startY * CELL_SIZE,
+            endX: w.endX * CELL_SIZE,
+            endY: w.endY * CELL_SIZE,
+            isDoor: w.isDoor,
+          })),
+          fov,
+          rotation,
+          64
+        );
+
+        if (poly.length > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(dev.x * CELL_SIZE, dev.y * CELL_SIZE);
+          for (const pt of poly) {
+            ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.closePath();
+
+          if (isSelected || isDragging) {
+            ctx.fillStyle = 'rgba(0, 113, 227, 0.25)';
+            ctx.strokeStyle = '#0071E3';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+          } else {
+            ctx.fillStyle = 'rgba(0, 113, 227, 0.08)';
+            ctx.strokeStyle = 'rgba(0, 113, 227, 0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+          }
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      }
+    }
+
+    // 3. Draw Room Walls
     ctx.strokeStyle = '#1D1D1F';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
@@ -363,17 +419,80 @@ export const PlannerCanvas: React.FC = () => {
         ctx.shadowBlur = 10;
       }
 
-      // If motion sensor is selected or dragging, draw its radius outline
-      if ((isSelected || isDragging) && dev.type === 'motion') {
+      // Motion sensor directional beam & arrow pointer
+      if (dev.type === 'motion') {
         const state = dev.getState() as any;
+        const rotation = state.rotationAngle || 0;
+        const fov = state.fovAngle || 360;
         const rad = (state.detectionRadius || 3.5) * CELL_SIZE;
-        ctx.strokeStyle = 'rgba(0, 113, 227, 0.4)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
+        const rotRad = (rotation * Math.PI) / 180;
+
+        // Direction beam from sensor center pointing forward
+        const beamLength = Math.min(rad, isSelected || isDragging ? 52 : 34);
+        const ax = dx + Math.cos(rotRad) * beamLength;
+        const ay = dy + Math.sin(rotRad) * beamLength;
+
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(dx, dy, rad, 0, Math.PI * 2);
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(ax, ay);
+        ctx.strokeStyle = isSelected || isDragging ? '#0071E3' : 'rgba(0, 113, 227, 0.85)';
+        ctx.lineWidth = isSelected || isDragging ? 2.5 : 1.5;
         ctx.stroke();
-        ctx.setLineDash([]);
+
+        // Arrowhead
+        const headLen = isSelected || isDragging ? 8 : 6;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(
+          ax - headLen * Math.cos(rotRad - Math.PI / 6),
+          ay - headLen * Math.sin(rotRad - Math.PI / 6)
+        );
+        ctx.lineTo(
+          ax - headLen * Math.cos(rotRad + Math.PI / 6),
+          ay - headLen * Math.sin(rotRad + Math.PI / 6)
+        );
+        ctx.closePath();
+        ctx.fillStyle = isSelected || isDragging ? '#0071E3' : 'rgba(0, 113, 227, 0.9)';
+        ctx.fill();
+
+        // If selected or dragging and fov < 360, draw angle aperture bounding dashed lines
+        if ((isSelected || isDragging) && fov < 360) {
+          const halfFovRad = ((fov / 2) * Math.PI) / 180;
+          const leftRad = rotRad - halfFovRad;
+          const rightRad = rotRad + halfFovRad;
+          const rayLen = Math.min(rad, 40);
+
+          ctx.strokeStyle = 'rgba(0, 113, 227, 0.5)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 2]);
+
+          ctx.beginPath();
+          ctx.moveTo(dx, dy);
+          ctx.lineTo(dx + Math.cos(leftRad) * rayLen, dy + Math.sin(leftRad) * rayLen);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(dx, dy);
+          ctx.lineTo(dx + Math.cos(rightRad) * rayLen, dy + Math.sin(rightRad) * rayLen);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Show angle badge near arrow
+          ctx.font = '600 9px -apple-system, BlinkMacSystemFont, sans-serif';
+          const angleText = `${rotation}°`;
+          const atw = ctx.measureText(angleText).width + 8;
+          ctx.fillStyle = '#0071E3';
+          ctx.beginPath();
+          ctx.roundRect(ax + 3, ay - 7, atw, 14, 4);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(angleText, ax + 3 + atw / 2, ay);
+        }
+
+        ctx.restore();
       }
 
       // Device badge circle
@@ -384,6 +503,27 @@ export const PlannerCanvas: React.FC = () => {
       ctx.arc(dx, dy, isDragging ? 15 : 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+
+      // Motion Sensor Direction Pointer notch on badge perimeter
+      if (dev.type === 'motion') {
+        const state = dev.getState() as any;
+        const rotRad = ((state.rotationAngle || 0) * Math.PI) / 180;
+        const badgeR = isDragging ? 15 : 12;
+        const tipX = dx + Math.cos(rotRad) * (badgeR + 5);
+        const tipY = dy + Math.sin(rotRad) * (badgeR + 5);
+        const leftX = dx + Math.cos(rotRad + 0.38) * (badgeR - 1);
+        const leftY = dy + Math.sin(rotRad + 0.38) * (badgeR - 1);
+        const rightX = dx + Math.cos(rotRad - 0.38) * (badgeR - 1);
+        const rightY = dy + Math.sin(rotRad - 0.38) * (badgeR - 1);
+
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(leftX, leftY);
+        ctx.lineTo(rightX, rightY);
+        ctx.closePath();
+        ctx.fillStyle = '#0071E3';
+        ctx.fill();
+      }
 
       // Device Type Icon / Letter
       ctx.fillStyle = isDragging || isSelected ? '#FFFFFF' : '#1D1D1F';
@@ -426,17 +566,68 @@ export const PlannerCanvas: React.FC = () => {
 
       ctx.save();
 
-      // If motion sensor, preview radius
+      // If motion sensor, preview directional FOV cone with walls raycast!
       if (placingDeviceType === 'motion') {
-        ctx.strokeStyle = 'rgba(0, 113, 227, 0.5)';
-        ctx.fillStyle = 'rgba(0, 113, 227, 0.08)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
+        const previewRadius = 3.5 * CELL_SIZE;
+        const previewFov = 110;
+        const previewRot = 45;
+
+        const poly = Raycaster.computeVisiblePolygon(
+          { x: hx, y: hy },
+          previewRadius,
+          wallSegments.map((w) => ({
+            startX: w.startX * CELL_SIZE,
+            startY: w.startY * CELL_SIZE,
+            endX: w.endX * CELL_SIZE,
+            endY: w.endY * CELL_SIZE,
+            isDoor: w.isDoor,
+          })),
+          previewFov,
+          previewRot,
+          48
+        );
+
+        if (poly.length > 0) {
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          for (const pt of poly) {
+            ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(0, 113, 227, 0.2)';
+          ctx.strokeStyle = '#0071E3';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Direction beam and arrow
+        const pRotRad = (previewRot * Math.PI) / 180;
+        const ax = hx + Math.cos(pRotRad) * 36;
+        const ay = hy + Math.sin(pRotRad) * 36;
         ctx.beginPath();
-        ctx.arc(hx, hy, 3.5 * CELL_SIZE, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(ax, ay);
+        ctx.strokeStyle = '#0071E3';
+        ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.setLineDash([]);
+
+        const headLen = 6;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(
+          ax - headLen * Math.cos(pRotRad - Math.PI / 6),
+          ay - headLen * Math.sin(pRotRad - Math.PI / 6)
+        );
+        ctx.lineTo(
+          ax - headLen * Math.cos(pRotRad + Math.PI / 6),
+          ay - headLen * Math.sin(pRotRad + Math.PI / 6)
+        );
+        ctx.closePath();
+        ctx.fillStyle = '#0071E3';
+        ctx.fill();
       }
 
       // Ghost circle

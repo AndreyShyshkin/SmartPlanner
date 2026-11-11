@@ -15,6 +15,7 @@ import {
   Flame,
   Blinds,
   Wind,
+  Compass,
 } from 'lucide-react';
 
 interface DeviceInspectorModalProps {
@@ -44,6 +45,7 @@ export const DeviceInspectorModal: React.FC<DeviceInspectorModalProps> = ({
     deviceGroups,
     updateDevice,
     deleteDevice,
+    setActiveTab,
   } = usePlannerStore();
 
   if (!device) return null;
@@ -195,7 +197,7 @@ export const DeviceInspectorModal: React.FC<DeviceInspectorModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-zinc-700 flex items-center gap-1.5">
                   <Eye className="w-4 h-4 text-blue-500" /> Радіус виявлення:{' '}
-                  {state.detectionRadius} плиток
+                  {state.detectionRadius || 3.5} плиток ({(((state.detectionRadius || 3.5) * 0.5)).toFixed(1)} м)
                 </span>
               </div>
               <input
@@ -213,7 +215,7 @@ export const DeviceInspectorModal: React.FC<DeviceInspectorModalProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-zinc-500 mb-1 block">
-                    Кут огляду (FOV): {state.fovAngle}°
+                    Кут огляду (FOV): {state.fovAngle || 360}°
                   </label>
                   <select
                     value={state.fovAngle || 360}
@@ -223,6 +225,7 @@ export const DeviceInspectorModal: React.FC<DeviceInspectorModalProps> = ({
                     className="w-full px-2.5 py-1.5 bg-white border border-black/10 rounded-xl text-xs font-medium"
                   >
                     <option value={90}>90° (Сектор)</option>
+                    <option value={110}>110° (Кутовий)</option>
                     <option value={120}>120° (Широкий)</option>
                     <option value={180}>180° (Півсфера)</option>
                     <option value={360}>360° (Круговий)</option>
@@ -243,6 +246,103 @@ export const DeviceInspectorModal: React.FC<DeviceInspectorModalProps> = ({
                     }
                     className="w-full accent-[#0071E3]"
                   />
+                </div>
+              </div>
+
+              {/* Interactive Visual Compass Dial & Quick Directions */}
+              <div className="bg-white p-3 rounded-xl border border-black/5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <Compass className="w-3.5 h-3.5 text-blue-500" />
+                    Орієнтація у просторі
+                  </span>
+                  <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                    {state.rotationAngle === 0 && '➔ Схід (0°)'}
+                    {state.rotationAngle === 45 && '↘️ Пд-Схід (45°)'}
+                    {state.rotationAngle === 90 && '⬇️ Південь (90°)'}
+                    {state.rotationAngle === 135 && '↙️ Пд-Захід (135°)'}
+                    {state.rotationAngle === 180 && '⬅️ Захід (180°)'}
+                    {state.rotationAngle === 225 && '↖️ Пн-Захід (225°)'}
+                    {state.rotationAngle === 270 && '⬆️ Північ (270°)'}
+                    {state.rotationAngle === 315 && '↗️ Пн-Схід (315°)'}
+                    {![0, 45, 90, 135, 180, 225, 270, 315].includes(state.rotationAngle || 0) &&
+                      `${state.rotationAngle}°`}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {/* Mini Compass SVG Dial */}
+                  <div className="relative w-20 h-20 flex-shrink-0 flex items-center justify-center bg-zinc-50 rounded-2xl border border-black/5 shadow-inner">
+                    <span className="absolute top-1 text-[8px] font-bold text-zinc-400">Пн</span>
+                    <span className="absolute right-1 text-[8px] font-bold text-zinc-400">Сх</span>
+                    <span className="absolute bottom-1 text-[8px] font-bold text-zinc-400">Пд</span>
+                    <span className="absolute left-1 text-[8px] font-bold text-zinc-400">Зх</span>
+
+                    {/* Rotating Arrow & FOV indicator */}
+                    <div
+                      className="w-12 h-12 relative transition-transform duration-200"
+                      style={{ transform: `rotate(${state.rotationAngle || 0}deg)` }}
+                    >
+                      {/* FOV cone preview arc */}
+                      {(state.fovAngle || 360) < 360 ? (
+                        <div
+                          className="absolute inset-0 bg-blue-400/25 rounded-full"
+                          style={{
+                            clipPath: `polygon(50% 50%, 100% 0%, 100% 100%)`,
+                          }}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-blue-400/20 rounded-full border border-blue-400/40" />
+                      )}
+
+                      {/* Direction Pointer Needle */}
+                      <div className="absolute top-1/2 left-1/2 -translate-y-1/2 w-6 h-1 bg-[#0071E3] rounded-full origin-left flex items-center justify-end">
+                        <div className="w-0 h-0 border-y-[4px] border-y-transparent border-l-[6px] border-l-[#0071E3] translate-x-1" />
+                      </div>
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#0071E3] rounded-full ring-2 ring-white" />
+                    </div>
+                  </div>
+
+                  {/* Quick Direction Presets */}
+                  <div className="flex-1 grid grid-cols-4 gap-1">
+                    {[
+                      { deg: 270, label: '⬆️ Пн' },
+                      { deg: 0, label: '➔ Сх' },
+                      { deg: 90, label: '⬇️ Пд' },
+                      { deg: 180, label: '⬅️ Зх' },
+                      { deg: 315, label: '↗️ 315°' },
+                      { deg: 45, label: '↘️ 45°' },
+                      { deg: 135, label: '↙️ 135°' },
+                      { deg: 225, label: '↖️ 225°' },
+                    ].map((btn) => (
+                      <button
+                        key={btn.deg}
+                        type="button"
+                        onClick={() => handleStateChange({ rotationAngle: btn.deg })}
+                        className={`py-1 px-1 rounded-lg text-[10px] font-semibold text-center transition-all ${
+                          (state.rotationAngle || 0) === btn.deg
+                            ? 'bg-[#0071E3] text-white shadow-xs'
+                            : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
+                        }`}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-black/5 flex items-center justify-between text-[11px] text-zinc-500">
+                  <span>Зона видимості оновлюється на плані в реальному часі</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('planner');
+                      onClose();
+                    }}
+                    className="text-[#0071E3] font-semibold hover:underline flex items-center gap-0.5 ml-2 whitespace-nowrap"
+                  >
+                    На план ➔
+                  </button>
                 </div>
               </div>
 
